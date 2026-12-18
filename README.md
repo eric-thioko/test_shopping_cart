@@ -1,96 +1,23 @@
-# Shopping Cart Demo (精品商店)
+# Shopping Cart
 
-A single-file product listing page with a slide-in shopping cart, built with plain HTML, CSS and JavaScript (no framework, no build step). The UI text is in Traditional Chinese (`zh-TW`) and prices are in NT$.
+A small e-commerce demo (精品商店) in two generations: the original single-file page, and its React rewrite.
 
-The code deliberately contains marked problems (`問題1`–`問題16` comments), so it works as a **code review / refactoring exercise**.
-
-- 📋 Full analysis (Indonesian): [ANALISIS.md](ANALISIS.md)
-- 📊 Diagrams: [VISUALISASI.md](VISUALISASI.md)
-
----
-
-## Features
-
-| Feature | Status |
+| Folder / file | What it is |
 |---|---|
-| Product grid (8 mock products, simulated 1.5 s API load) | ✅ Works |
-| Add to cart, cart count badge | ✅ Works |
-| Slide-in cart sidebar with quantity `+` / `−` and total | ⚠️ Works, but `+`/`−` closes the sidebar (bug B1) |
-| Checkout (simulated 2 s request + `alert`) | ⚠️ No loading state, double-submit possible (bug B2) |
-| Close cart by clicking outside | ✅ Works |
-| Product search | ❌ Function exists but there is no search input |
-| Remove item from cart | ❌ Function exists but there is no remove button |
+| [`my-app/`](my-app/) | **Active app**: React 19 + TypeScript + Vite + Zustand. Start here → [my-app/README.md](my-app/README.md) |
+| [`legacy/`](legacy/) | Original HTML/CSS/JS page, kept unchanged as the reference → [legacy/README.md](legacy/README.md) |
+| [`docs/analysis/`](docs/analysis/) | Code analysis of the legacy page (Indonesian) and Mermaid diagrams |
+| [`docs/AI_USAGE.md`](docs/AI_USAGE.md) | How AI assistance was used, prompted and verified |
+| [`SPEC.md`](SPEC.md) | Requirements, acceptance criteria and evaluation-criteria mapping |
+| [`tasks/`](tasks/) | Implementation plan and task checklist |
+| [`CHANGELOG.md`](CHANGELOG.md) | Every change, newest first |
 
-## Getting Started
-
-No dependencies are required.
+## Quick start
 
 ```bash
-# Option 1: open directly
-open index.html
-
-# Option 2: serve locally
-python3 -m http.server 8000
-# then visit http://localhost:8000
+cd my-app
+npm install
+npm run dev    # http://localhost:5173
 ```
 
-## Project Structure
-
-```
-shopping_cart/
-├── index.html      # Markup, styles (<style>) and logic (<script>) in one file
-├── README.md       # This file
-├── ANALISIS.md     # Detailed code analysis (Indonesian)
-└── VISUALISASI.md  # Mermaid diagrams of architecture, flows and findings
-```
-
-## How It Works
-
-**State** (global variables):
-
-| Variable | Type | Purpose |
-|---|---|---|
-| `products` | `Array<{id, name, price, image}>` | Product catalogue |
-| `cart` | `Array<{product, quantity}>` | Cart line items |
-| `isLoading` | `boolean` | Set during load, never read |
-
-**Main functions:**
-
-| Function | Responsibility |
-|---|---|
-| `loadProducts()` | Simulates an API call, fills `products`, calls `renderProducts()` |
-| `renderProducts()` | Rebuilds the product grid |
-| `addToCart(id)` | Adds a product or increments its quantity |
-| `updateQuantity(id, ±1)` | Changes quantity; removes the line at 0 |
-| `updateCartDisplay()` | Recomputes count and total, re-renders the cart via `innerHTML` |
-| `toggleCart()` | Opens or closes the sidebar |
-| `checkout()` | Simulated checkout, then clears the cart |
-
-## Known Issues
-
-The 16 marked problems were reviewed, and 9 more were found that the comments miss. Highlights:
-
-| ID | Severity | Issue |
-|---|---|---|
-| B1 | 🔴 High | Clicking `+`/`−` in the cart **closes the sidebar**. `innerHTML` re-render detaches the clicked button, so the outside-click handler misfires. *Verified with jsdom.* |
-| B2 | 🔴 High | Checkout can be submitted twice. `toggleCart()` after the timeout can **re-open** a closed cart. |
-| B3 | 🔴 High | **XSS**: product names are injected via `innerHTML`. *Verified with jsdom.* |
-| B4 | 🟠 Medium | Fixed `1200px` container causes horizontal scroll at 769–1199 px. The `400px` sidebar is wider than most phones. |
-| B5–B9 | 🟡 Low | Broken image placeholder, dead code, no thousands separators, accessibility gaps, cart not persisted. |
-
-See [ANALISIS.md](ANALISIS.md) for line references, fixes and the verdict on each `問題` comment.
-
-## Roadmap
-
-- [ ] Fix outside-click detection (`sidebar.contains(e.target)` / `isConnected`)
-- [ ] Disable the checkout button while processing; close the cart explicitly instead of toggling
-- [ ] Replace string-built `innerHTML` with `textContent` / `createElement`
-- [ ] Fluid layout: `max-width: 1200px`, `width: min(400px, 100vw)` for the sidebar, extra breakpoints
-- [ ] Wrap the script in a module or IIFE, use event delegation instead of inline `onclick`
-- [ ] Add a search input (debounced) and a remove-item button, or delete the dead code
-- [ ] Persist the cart in `localStorage`
-- [ ] Accessibility: `<button>` for the cart icon, `aria-label`, `aria-live`, `Esc` to close
-
-## Tech
-
-HTML5 · CSS3 (Grid, Flexbox) · Vanilla JavaScript (ES5 style)
+The legacy page needs no build: open `legacy/index.html` in a browser.

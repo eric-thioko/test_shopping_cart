@@ -1,6 +1,6 @@
 # Analisis Kode — `index.html` (Halaman Toko & Keranjang Belanja)
 
-> Bahasa: Indonesia · Versi bahasa Inggris ringkas ada di [README.md](README.md) · Diagram ada di [VISUALISASI.md](VISUALISASI.md)
+> Bahasa: Indonesia · Versi bahasa Inggris ringkas ada di [README.md](../../legacy/README.md) · Diagram ada di [VISUALISASI.md](VISUALISASI.md)
 
 ## 1. Ringkasan
 
@@ -24,7 +24,7 @@ Di dalam kodenya sudah ada **16 komentar `問題` ("Masalah")** yang menandai ke
 ## 2. Temuan Baru (Tidak Ditandai di Kode)
 
 ### 🔴 B1 — Tombol `+` / `−` di keranjang malah menutup sidebar *(terverifikasi)*
-**Lokasi:** [index.html:515-530](index.html#L515-L530) dan [index.html:477](index.html#L477)
+**Lokasi:** [index.html:515-530](../../legacy/index.html#L515-L530) dan [index.html:477](../../legacy/index.html#L477)
 
 Urutan kejadiannya:
 1. `onclick` tombol memanggil `updateQuantity()` → `updateCartDisplay()`.
@@ -43,7 +43,7 @@ sidebar open after "+" click: false   ← seharusnya true
 **Perbaikan:** Cek klik di luar dengan `sidebar.contains(e.target) || !e.target.isConnected`, atau pakai `e.composedPath()`. Cara yang lebih baik adalah memakai *event delegation* pada `#cartItems` lalu memanggil `e.stopPropagation()`.
 
 ### 🔴 B2 — Checkout bisa dobel & sidebar bisa terbuka sendiri
-**Lokasi:** [index.html:487-500](index.html#L487-L500)
+**Lokasi:** [index.html:487-500](../../legacy/index.html#L487-L500)
 
 - Tombol checkout tidak dinonaktifkan saat proses berjalan. Klik 2× menghasilkan 2 `setTimeout`, 2 `alert` "berhasil", dan 2× `toggleCart()`, sehingga sidebar tertutup lalu terbuka lagi.
 - `toggleCart()` hanya membalik status (*toggle*). Kalau pengguna menutup keranjang selama jeda 2 detik, `toggleCart()` justru **membukanya kembali**.
@@ -51,14 +51,14 @@ sidebar open after "+" click: false   ← seharusnya true
 **Perbaikan:** Set `btn.disabled = true` dan tampilkan status "Memproses…". Untuk menutup, pakai `sidebar.classList.remove('open')`, bukan toggle.
 
 ### 🔴 B3 — Celah XSS lewat `innerHTML` *(terverifikasi)*
-**Lokasi:** [index.html:343-347](index.html#L343-L347), [index.html:373-377](index.html#L373-L377), [index.html:467](index.html#L467)
+**Lokasi:** [index.html:343-347](../../legacy/index.html#L343-L347), [index.html:373-377](../../legacy/index.html#L373-L377), [index.html:467](../../legacy/index.html#L467)
 
 `product.name` disisipkan langsung ke `innerHTML`. Saat ini datanya masih statis, tetapi begitu data diambil dari API sungguhan, nama seperti `<img src=x onerror=...>` akan **dieksekusi**. Uji jsdom memastikan elemen `<img>` hasil injeksi benar-benar muncul di DOM.
 
 **Perbaikan:** Gunakan `textContent` / `createElement`, atau *escape* HTML sebelum menyisipkannya.
 
 ### 🟠 B4 — Rentang layar 769–1199 px muncul scroll horizontal; sidebar lebih lebar dari layar HP
-**Lokasi:** [index.html:20-25](index.html#L20-L25), [index.html:127-139](index.html#L127-L139)
+**Lokasi:** [index.html:20-25](../../legacy/index.html#L20-L25), [index.html:127-139](../../legacy/index.html#L127-L139)
 
 - `.container { width: 1200px }` baru diubah di bawah 768 px. Akibatnya tablet dan laptop kecil (misalnya 1024 px) mendapat scroll horizontal.
 - `.cart-sidebar { width: 400px }` tidak pernah diubah. Di HP selebar 360–390 px, sidebar melebihi lebar layar.
@@ -66,28 +66,28 @@ sidebar open after "+" click: false   ← seharusnya true
 **Perbaikan:** `max-width: 1200px; width: 100%` untuk container, dan `width: min(400px, 100vw)` untuk sidebar.
 
 ### 🟡 B5 — Placeholder gambar bertumpuk & terpotong
-**Lokasi:** [index.html:265-269](index.html#L265-L269), [index.html:344](index.html#L344)
+**Lokasi:** [index.html:265-269](../../legacy/index.html#L265-L269), [index.html:344](../../legacy/index.html#L344)
 
 - Teks `圖片載入中...` ("gambar dimuat…") **tidak pernah diganti**, karena field `image` tidak dipakai sama sekali.
 - Teks itu menumpuk dengan background SVG bertuliskan `圖片`.
 - Elemen `<text>` di SVG tidak punya `x="50"`, padahal memakai `text-anchor="middle"`. Akibatnya teks berpusat di x=0 dan **separuhnya terpotong**.
 
 ### 🟡 B6 — Kode mati (*dead code*)
-- `searchProducts()` / `renderFilteredProducts()` ([index.html:354-381](index.html#L354-L381)) tidak pernah dipanggil karena tidak ada input pencarian. Isinya juga duplikat dari `renderProducts()`.
-- `removeFromCart()` ([index.html:417-425](index.html#L417-L425)) tidak dipakai karena tidak ada tombol hapus.
-- `isLoading` ([index.html:308](index.html#L308)) di-set tetapi tidak pernah dibaca.
+- `searchProducts()` / `renderFilteredProducts()` ([index.html:354-381](../../legacy/index.html#L354-L381)) tidak pernah dipanggil karena tidak ada input pencarian. Isinya juga duplikat dari `renderProducts()`.
+- `removeFromCart()` ([index.html:417-425](../../legacy/index.html#L417-L425)) tidak dipakai karena tidak ada tombol hapus.
+- `isLoading` ([index.html:308](../../legacy/index.html#L308)) di-set tetapi tidak pernah dibaca.
 
 ### 🟡 B7 — Format harga tanpa pemisah ribuan
-[index.html:346](index.html#L346), [index.html:455](index.html#L455). Harga tampil `NT$ 8999`, bukan `NT$ 8,999`. Gunakan `price.toLocaleString('zh-TW')` atau `Intl.NumberFormat`.
+[index.html:346](../../legacy/index.html#L346), [index.html:455](../../legacy/index.html#L455). Harga tampil `NT$ 8999`, bukan `NT$ 8,999`. Gunakan `price.toLocaleString('zh-TW')` atau `Intl.NumberFormat`.
 
 ### 🟡 B8 — Aksesibilitas
-- Ikon keranjang ([index.html:276](index.html#L276)) adalah `<div onclick>`, sehingga **tidak bisa diakses lewat keyboard** (tidak ada fokus, Enter/Space tidak berfungsi).
-- Tombol tutup `×` ([index.html:293](index.html#L293)) tidak punya `aria-label`.
+- Ikon keranjang ([index.html:276](../../legacy/index.html#L276)) adalah `<div onclick>`, sehingga **tidak bisa diakses lewat keyboard** (tidak ada fokus, Enter/Space tidak berfungsi).
+- Tombol tutup `×` ([index.html:293](../../legacy/index.html#L293)) tidak punya `aria-label`.
 - Perubahan jumlah item tidak diumumkan ke pembaca layar (tidak ada `aria-live`).
 - Sidebar tidak bisa ditutup dengan tombol `Esc` dan tidak ada *focus trap*.
 
 ### 🟡 B9 — Keranjang hilang saat halaman di-refresh
-`cart` hanya tersimpan di memori ([index.html:307](index.html#L307)). Simpan ke `localStorage` agar keranjang tetap ada setelah refresh.
+`cart` hanya tersimpan di memori ([index.html:307](../../legacy/index.html#L307)). Simpan ke `localStorage` agar keranjang tetap ada setelah refresh.
 
 ---
 

@@ -1,7 +1,7 @@
 # Visualisasi — `index.html`
 
 > Diagram memakai **Mermaid** dan langsung tampil di GitHub, GitLab, dan VS Code (dengan ekstensi *Markdown Preview Mermaid Support*).
-> Detail analisis: [ANALISIS.md](ANALISIS.md) · Ringkasan proyek: [README.md](README.md)
+> Detail analisis: [ANALISIS.md](ANALISIS.md) · Ringkasan proyek: [README.md](../../legacy/README.md)
 
 ---
 
